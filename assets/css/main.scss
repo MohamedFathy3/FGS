@@ -82,6 +82,33 @@ body {
 @import "./components/_file.css";
 @import "vue3-colorpicker/style.css";
 
+
+.rich-text {
+  h1,h2,h3,h4,h5,h6 {
+    @apply my-2
+  }
+  h1 {
+    @apply text-4xl capitalize
+  }
+  h2 {
+    @apply text-2xl font-light capitalize
+  }
+  h3 {
+    @apply text-xl capitalize
+  }
+  h4 {
+    @apply text-lg capitalize
+  }
+  h5 {
+    @apply text-base capitalize
+  }
+  h6 {
+    @apply text-sm capitalize
+  }
+  p {
+    @apply my-2 font-light text-justify
+  }
+}
 .page-container {
   @apply relative rounded-t-2xl bg-gradient-to-b from-white via-white to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-950 -mt-24 max-w-7xl p-5 xl:mx-auto;
 }

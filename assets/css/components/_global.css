@@ -1,5 +1,5 @@
 html {
-    @apply bg-primary bg-gradient-to-b from-primary via-primary/70 to-black/30 min-h-screen;
+    @apply bg-primary bg-gradient-to-b from-primary via-primary/70 to-black/30 min-h-screen scroll-smooth;
     &.dark {
         @apply bg-darkmode-700 from-darkmode-800 via-darkmode-800/70;
         body {

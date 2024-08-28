@@ -13,6 +13,66 @@ type VotedMember = {
     country: Country;
     member: Company;
 };
+type IndexApi = {
+    menu: TopMenu[];
+    sections: Section[];
+    services: Service[];
+    offices: Office[];
+};
+type TopMenu = {
+    id: number;
+    name: string;
+    link: string;
+    position: number;
+    active: boolean;
+    deleted: boolean;
+    deletedAt: string | null;
+};
+
+type Section = {
+    id: number;
+    title: string | null;
+    subTitle: string | null;
+    slug: string | null;
+    description: string | null;
+    bgStyle: string | null;
+    active: boolean;
+    position: number | null;
+    parentId: number | null;
+    children: Section[];
+    imageUrl: string;
+    image: Media | null;
+    backgroundUrl: string;
+    background: Media | null;
+    deleted: boolean;
+    deletedAt: string | null;
+};
+
+type Service = {
+    id: string | null;
+    name: string;
+    slug: string;
+    icon: string | null;
+    description: string | null;
+    position: number | null;
+    active: boolean;
+    imageUrl: string;
+    image: Media | null;
+};
+
+type Office = {
+    id: number;
+    title: string;
+    slug: string;
+    address: string | null;
+    phone: string | null;
+    position: number | null;
+    active: boolean;
+    imageUrl: string;
+    image: Media | null;
+};
+
+///////////////////////////////////////////////// Extract
 
 type Company = {
     id: number;
