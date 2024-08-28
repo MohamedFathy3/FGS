@@ -33,7 +33,9 @@ const resetServerParams = async () => {
         name: null,
     };
     serverParams.value = {
-        filters: {},
+        filters: {
+            name: null,
+        },
         orderBy: 'id',
         orderByDirection: 'desc',
         perPage: 25,
@@ -166,7 +168,7 @@ async function openModal(id = null) {
 }
 
 async function updateItem() {
-    const { data, error } = await useApiFetch(`/api/email-template/${item.value.id}`, {
+    const { data, error } = await useApiFetch(`/api/email-template/${item.value?.id}`, {
         method: 'PATCH',
         body: item,
         lazy: true,
@@ -263,19 +265,6 @@ async function restoreItems() {
         }
     }
 }
-
-const showExamplesLinks = ref([
-    { path: '/mail-template/cancel-one-to-one/show-example', slug: 'one_to_one_cancel_request_email_template' },
-    { path: '/mail-template/event-application/show-example', slug: 'conference_new_application_confirmation_email_template' },
-    { path: '/mail-template/status-approved/show-example', slug: 'conference_payment_confirmation_email_template' },
-    { path: '/mail-template/delegate-approved/show-example', slug: 'conference_confirmation_email_template_delegate' },
-    { path: '/mail-template/contact-us/show-example', slug: 'conference_contact_us_email_template' },
-    { path: '/mail-template/reset-password/show-example', slug: 'event_reset_password_email_template' },
-    { path: '/mail-template/receiver-mail/show-example', slug: 'one_to_one_receiver_request_email_template' },
-    { path: '/mail-template/sender-mail/show-example', slug: 'one_to_one_sender_request_email_template' },
-]);
-
-const config = useRuntimeConfig();
 </script>
 <template>
     <div class="flex flex-col gap-8">
@@ -398,14 +387,6 @@ const config = useRuntimeConfig();
             </template>
             <template #footer>
                 <div class="w-full flex items-center justify-end gap-5">
-                    <div class="justify-start">
-                        <a :href="config.public.apiUrl + showExamplesLinks.find((e) => e.slug === item.slug)?.path" target="_blank">
-                            <button v-if="showExamplesLinks.find((e) => e.slug === item.slug)?.path" class="btn-rounded btn-sm btn btn-success px-4" type="button">
-                                <Icon :name="formLoading ? 'svg-spinners:3-dots-fade' : 'solar:eye-linear'" class="w-5 h-5 mr-2" />
-                                <span>View Sample</span>
-                            </button>
-                        </a>
-                    </div>
                     <button :disabled="formLoading" class="btn-rounded btn-sm btn btn-danger px-4" type="button" @click="closeModal">
                         <Icon :name="formLoading ? 'svg-spinners:3-dots-fade' : 'solar:close-circle-linear'" class="w-5 h-5 mr-2" />
                         <span>Close</span>
