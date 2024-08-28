@@ -59,7 +59,7 @@ const toggleCustomsClearance = (index: number) => {
                     </section>
                 </template>
                 <template v-if="((data as IndexApi).sections as Section[]).some((s) => s.slug === 'what-you-get')">
-                    <section id="what-you-get" class="py-12 grid lg:grid-cols-12 items-center max-w-7xl w-full mx-auto px-6 gap-8">
+                    <section id="what-you-get" class="pb-8 pt-24 grid lg:grid-cols-12 items-center max-w-7xl w-full mx-auto px-6 gap-8">
                         <div class="lg:col-span-6 flex flex-col gap-5">
                             <div class="text-3xl capitalize" v-html="((data as IndexApi).sections as Section[]).find((s) => s.slug === 'what-you-get')?.title"></div>
                             <div>
@@ -83,7 +83,7 @@ const toggleCustomsClearance = (index: number) => {
                     </section>
                 </template>
                 <template v-if="((data as IndexApi).services as Service[]).length > 0">
-                    <section id="freight-options" class="bg-slate-100 w-full py-12">
+                    <section id="freight-options" class="bg-slate-100 w-full pb-8 pt-24">
                         <div class="max-w-7xl mx-auto px-6">
                             <div class="text-3xl text-center capitalize">Freight Options</div>
                             <div class="mt-12">
@@ -121,7 +121,7 @@ const toggleCustomsClearance = (index: number) => {
                     </section>
                 </template>
                 <template v-if="((data as IndexApi).sections as Section[]).some((s) => s.slug === 'customs-clearance')">
-                    <section id="customs-clearance" class="py-12 grid lg:grid-cols-12 items-center max-w-7xl w-full mx-auto px-6 gap-8">
+                    <section id="customs-clearance" class="pb-8 pt-24 grid lg:grid-cols-12 items-center max-w-7xl w-full mx-auto px-6 gap-8">
                         <div class="lg:col-span-6 flex flex-col gap-5">
                             <div class="text-3xl capitalize" v-html="((data as IndexApi).sections as Section[]).find((s) => s.slug === 'customs-clearance')?.title"></div>
                             <div>
@@ -145,7 +145,7 @@ const toggleCustomsClearance = (index: number) => {
                     </section>
                 </template>
                 <template v-if="((data as IndexApi).sections as Section[]).some((s) => s.slug === 'we-adapt-to-your-demands')">
-                    <section id="we-adapt-to-your-demands" class="bg-slate-100 py-12 w-full px-6 gap-8">
+                    <section id="we-adapt-to-your-demands" class="bg-slate-100 pb-8 pt-24 w-full px-6 gap-8">
                         <div class="flex flex-col gap-5 max-w-7xl mx-auto">
                             <div class="text-3xl capitalize text-center" v-html="((data as IndexApi).sections as Section[]).find((s) => s.slug === 'we-adapt-to-your-demands')?.title"></div>
                             <div class="mt-8 grid lg:grid-cols-3 max-w-5xl mx-auto lg:divide-x divide-slate-200">
@@ -159,7 +159,7 @@ const toggleCustomsClearance = (index: number) => {
                         </div>
                     </section>
                 </template>
-                <section id="contact" class="w-full py-12">
+                <section id="contact" class="w-full pb-8 pt-24">
                     <div class="grid lg:grid-cols-12 gap-8 max-w-7xl mx-auto px-6">
                         <div class="lg:col-span-6">
                             <div class="text-3xl capitalize text-center">Contact us</div>
@@ -181,7 +181,7 @@ const toggleCustomsClearance = (index: number) => {
                     </div>
                 </section>
                 <template v-if="((data as IndexApi).offices as Office[]).length > 0">
-                    <section id="offices" class="bg-slate-100 w-full py-12">
+                    <section id="offices" class="bg-slate-100 w-full pb-8 pt-24">
                         <div class="max-w-5xl mx-auto px-6">
                             <div class="text-3xl capitalize">Keep in touch</div>
                             <div class="mt-12">
