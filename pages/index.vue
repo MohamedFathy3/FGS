@@ -174,7 +174,7 @@ const sendMessage = async () => {
                                         </li>
                                     </template>
                                 </ul>
-                                <div class="mt-8 rich-text" v-html="((data as IndexApi).sections as Section[]).find((s) => s.slug === 'customs-clearance')?.children[selectedWhatYouGetIndex]?.description" />
+                                <div class="mt-8 rich-text" v-html="((data as IndexApi).sections as Section[]).find((s) => s.slug === 'customs-clearance')?.children[selectedCustomsClearance]?.description" />
                             </div>
                         </div>
                         <div class="lg:col-span-6">
