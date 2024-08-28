@@ -106,7 +106,7 @@ const sendMessage = async () => {
                                         <li
                                             @click="toggleWhatYouGetIndex(index)"
                                             class="pb-2 border-b-[3px]"
-                                            :class="[selectedWhatYouGetIndex === index ? 'border-green-500' : 'border-transparent hover:border-green-500', 'ease-in-out duration-300 cursor-pointer']"
+                                            :class="[selectedWhatYouGetIndex === index ? 'border-green-500' : 'border-transparent opacity-60 hover:border-green-500', 'ease-in-out duration-300 cursor-pointer']"
                                         >
                                             {{ heading.title }}
                                         </li>
@@ -168,7 +168,7 @@ const sendMessage = async () => {
                                         <li
                                             @click="toggleCustomsClearance(index)"
                                             class="pb-2 border-b-[3px]"
-                                            :class="[selectedCustomsClearance === index ? 'border-green-500' : 'border-transparent hover:border-green-500', 'ease-in-out duration-300 cursor-pointer']"
+                                            :class="[selectedCustomsClearance === index ? 'border-green-500' : 'border-transparent opacity-60 hover:border-green-500', 'ease-in-out duration-300 cursor-pointer']"
                                         >
                                             {{ heading.title }}
                                         </li>

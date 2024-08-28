@@ -12,7 +12,7 @@ defineProps<{
                 <ApplicationLogo :sticky="sticky" />
             </div>
             <div>
-                <ul class="flex items-center gap-8 font-light" :class="!sticky && 'text-white'">
+                <ul class="flex items-center gap-8 font-normal" :class="!sticky && 'text-white'">
                     <li v-for="item in data" :key="item.id">
                         <NuxtLink :href="item.link" class="hover:text-green-400 transition-colors">
                             {{ item.name }}
@@ -20,7 +20,7 @@ defineProps<{
                     </li>
                 </ul>
             </div>
-            <div :class="[!sticky && 'text-white', 'font-light']">
+            <div :class="[!sticky && 'text-white', 'font-normal']">
                 {{ useSettingValue('app_email') }}
             </div>
         </div>
