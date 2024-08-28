@@ -37,6 +37,44 @@ const selectedCustomsClearance = ref(0);
 const toggleCustomsClearance = (index: number) => {
     selectedCustomsClearance.value = index;
 };
+const message = ref({
+    name: null,
+    email: null,
+    phone: null,
+    address: null,
+    subject: null,
+    message: null,
+});
+
+const resetMessage = () => {
+    message.value = {
+        name: null,
+        email: null,
+        phone: null,
+        address: null,
+        subject: null,
+        message: null,
+    };
+};
+
+const sendingMessage = ref(false);
+const sendMessage = async () => {
+    sendingMessage.value = true;
+    const { data, error } = await useApiFetch('/api/contact-us-public', {
+        method: 'POST',
+        body: message.value,
+    });
+
+    if (data.value) {
+        resetMessage();
+        sendingMessage.value = false;
+        useToast({ title: 'Success', message: 'Your Message has been sent successfully', type: 'success', duration: 5000 });
+    }
+    if (error.value) {
+        sendingMessage.value = false;
+        useToast({ title: 'Error', message: error.value.message, type: 'error', duration: 5000 });
+    }
+};
 </script>
 
 <template>
@@ -163,15 +201,40 @@ const toggleCustomsClearance = (index: number) => {
                     <div class="grid lg:grid-cols-12 gap-8 max-w-7xl mx-auto px-6">
                         <div class="lg:col-span-6">
                             <div class="text-3xl capitalize text-center">Contact us</div>
-                            <form class="mt-5 grid lg:grid-cols-12 gap-5 font-light">
-                                <input required placeholder="Full Name" class="placeholder:text-slate-400 lg:col-span-6 transition-colors p-3 border-b-[3px] border-slate-200 border-x-0 border-t-0 focus:ring-0 focus:border-black" />
-                                <input required placeholder="Email Address" type="email" class="placeholder:text-slate-400 lg:col-span-6 transition-colors p-3 border-b-[3px] border-slate-200 border-x-0 border-t-0 focus:ring-0 focus:border-black" />
-                                <input placeholder="Phone Number/Cell Number" class="placeholder:text-slate-400 lg:col-span-6 transition-colors p-3 border-b-[3px] border-slate-200 border-x-0 border-t-0 focus:ring-0 focus:border-black" />
-                                <input placeholder="Your Address" class="placeholder:text-slate-400 lg:col-span-6 transition-colors p-3 border-b-[3px] border-slate-200 border-x-0 border-t-0 focus:ring-0 focus:border-black" />
-                                <input placeholder="Subject" class="placeholder:text-slate-400 lg:col-span-12 transition-colors p-3 border-b-[3px] border-slate-200 border-x-0 border-t-0 focus:ring-0 focus:border-black" />
-                                <textarea rows="5" required placeholder="Your Message" class="placeholder:text-slate-400 lg:col-span-12 transition-colors p-3 border-b-[3px] border-slate-200 border-x-0 border-t-0 focus:ring-0 focus:border-black" />
+                            <form @submit.prevent="sendMessage" class="mt-5 grid lg:grid-cols-12 gap-5 font-light">
+                                <input
+                                    v-model="message.name"
+                                    required
+                                    placeholder="Full Name"
+                                    class="placeholder:text-slate-400 lg:col-span-6 transition-colors p-3 border-b-[3px] border-slate-200 border-x-0 border-t-0 focus:ring-0 focus:border-black"
+                                />
+                                <input
+                                    v-model="message.email"
+                                    required
+                                    placeholder="Email Address"
+                                    type="email"
+                                    class="placeholder:text-slate-400 lg:col-span-6 transition-colors p-3 border-b-[3px] border-slate-200 border-x-0 border-t-0 focus:ring-0 focus:border-black"
+                                />
+                                <input
+                                    v-model="message.phone"
+                                    placeholder="Phone Number/Cell Number"
+                                    class="placeholder:text-slate-400 lg:col-span-6 transition-colors p-3 border-b-[3px] border-slate-200 border-x-0 border-t-0 focus:ring-0 focus:border-black"
+                                />
+                                <input
+                                    v-model="message.address"
+                                    placeholder="Your Address"
+                                    class="placeholder:text-slate-400 lg:col-span-6 transition-colors p-3 border-b-[3px] border-slate-200 border-x-0 border-t-0 focus:ring-0 focus:border-black"
+                                />
+                                <input v-model="message.subject" placeholder="Subject" class="placeholder:text-slate-400 lg:col-span-12 transition-colors p-3 border-b-[3px] border-slate-200 border-x-0 border-t-0 focus:ring-0 focus:border-black" />
+                                <textarea
+                                    v-model="message.message"
+                                    rows="5"
+                                    required
+                                    placeholder="Your Message"
+                                    class="placeholder:text-slate-400 lg:col-span-12 transition-colors p-3 border-b-[3px] border-slate-200 border-x-0 border-t-0 focus:ring-0 focus:border-black"
+                                />
                                 <div class="lg:col-span-12 flex place-content-center mt-5">
-                                    <button class="bg-black rounded-full text-white px-12 py-4 font-light hover:bg-primary transition-colors">Send Message</button>
+                                    <button type="submit" :disabled="sendingMessage" class="bg-black rounded-full text-white px-12 py-4 font-light hover:bg-primary transition-colors">Send Message</button>
                                 </div>
                             </form>
                         </div>
