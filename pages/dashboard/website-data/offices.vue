@@ -1,5 +1,5 @@
 <script setup>
-import { numeric, required, requiredIf } from '@vuelidate/validators';
+import { numeric, required } from '@vuelidate/validators';
 import useVuelidate from '@vuelidate/core';
 
 definePageMeta({
@@ -323,6 +323,7 @@ async function restoreItems() {
                         <input v-model="allSelected" type="checkbox" class="form-check-input" @change="selectAllRows" />
                     </th>
                     <th class="text-left">Title</th>
+                    <th>Active</th>
                     <th class="text-center">Position</th>
                     <th v-if="serverParams.deleted">Deleted At</th>
                     <th class="text-right">Action</th>
@@ -342,6 +343,9 @@ async function restoreItems() {
                                     <div class="text-sm text-slate-400 font-light truncate max-w-44">{{ row.slug }}</div>
                                 </div>
                             </div>
+                        </td>
+                        <td>
+                            <FormSwitch :id="'row-active-' + row.id" v-model="row.active" :disabled="serverParams.deleted" @change="useToggleSwitch(row.id, 'active', 'office')" />
                         </td>
                         <td class="text-center">
                             {{ row.position }}
