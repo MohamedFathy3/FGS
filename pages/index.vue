@@ -90,8 +90,8 @@ const toggleCustomsClearance = (index: number) => {
                                 <ul class="grid lg:grid-cols-3 bg-white">
                                     <template v-for="(service, index) in (data as IndexApi).services as Service[]" :key="service.id">
                                         <li class="flex flex-col gap-5 h-full">
-                                            <div :class="{ 'order-last': isEven(index), 'order-first': !isEven(index) }" class="relative h-44 bg-slate-700">
-                                                <NuxtImg :src="service.imageUrl" :alt="service.name" :title="service.name" />
+                                            <div :class="{ 'order-last': isEven(index), 'order-first': !isEven(index) }" class="relative h-64 bg-slate-700 w-full overflow-hidden">
+                                                <NuxtImg class="object-cover object-center h-64 w-full" :src="service.imageUrl" :alt="service.name" :title="service.name" />
                                                 <div :class="isEven(index) ? '-top-3' : '-bottom-3'" class="size-6 bg-white right-[50%] absolute rotate-45" />
                                             </div>
                                             <div class="p-5 grow">
