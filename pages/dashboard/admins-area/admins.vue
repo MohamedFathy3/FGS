@@ -260,7 +260,7 @@ async function restoreItems() {
         <div class="md:flex md:items-center md:justify-between md:gap-5">
             <div class="flex items-center gap-2">
                 <Icon name="solar:shield-user-linear" class="size-5 opacity-75" />
-                <div>{{ serverParams.deleted ? 'Deleted Users' : 'Users' }}</div>
+                <div>{{ serverParams.deleted ? 'Deleted Admin' : 'Admin' }}</div>
             </div>
             <div class="md:flex md:items-center md:gap-5 md:space-y-0 space-y-5">
                 <template v-if="selectedRows.length > 0">

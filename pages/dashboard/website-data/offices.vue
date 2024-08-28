@@ -109,7 +109,7 @@ const toggleRowSelection = (id) => {
 const item = ref({
     title: null,
     address: null,
-    Phone: null,
+    phone: null,
     position: null,
     active: true,
     image: null,
@@ -117,7 +117,7 @@ const item = ref({
 const rules = ref({
     title: { required },
     address: { required },
-    Phone: {},
+    phone: {},
     active: {},
     position: { numeric },
     image: {},
@@ -138,7 +138,7 @@ const resetItemValues = async () => {
     item.value = {
         title: null,
         address: null,
-        Phone: null,
+        phone: null,
         position: null,
         active: true,
         image: null,
@@ -391,13 +391,13 @@ async function restoreItems() {
                         <FormUploader v-model="item.image" :errors="v$.image.$errors" :allowed-types="['image']" label="Image" name="image" />
                     </div>
                     <div class="lg:col-span-8 grid grid-cols-12 gap-5">
-                        <FormInputField v-model="item.name" :errors="v$.name.$errors" class="lg:col-span-12" label="Name" name="name" placeholder="Name" />
-                        <FormInputField v-model="item.icon" :errors="v$.icon.$errors" class="lg:col-span-12" label="Icon Name" name="icon" placeholder="Icon Name" />
-                        <FormInputField v-model="item.position" :errors="v$.position.$errors" class="lg:col-span-12" label="Position" name="order-id" placeholder="Position Number" type="number" />
-                        <FormSwitch v-model="item.active" class="col-span-12 sm:col-span-4" flex-title label="Active" name="active-toggle" />
+                        <FormInputField v-model="item.title" :errors="v$.title.$errors" class="lg:col-span-12" label="Title" name="title" placeholder="Title" />
+                        <FormInputField v-model="item.address" :errors="v$.address.$errors" class="lg:col-span-12" label="Address" name="address" placeholder="Address" type="textarea" />
+                        <FormInputField v-model="item.phone" :errors="v$.phone.$errors" class="lg:col-span-12" label="Phone" name="phone" placeholder="Phone" />
+                        <FormInputField v-model="item.position" :errors="v$.position.$errors" class="lg:col-span-6" label="Position" name="position" placeholder="Position Number" type="number" />
+                        <FormSwitch v-model="item.active" class="col-span-12 sm:col-span-6" flex-title label="Active" name="active-toggle" />
                     </div>
-                    <FormInputField v-model="item.shortDescription" :errors="v$.shortDescription.$errors" class="lg:col-span-12" label="Short Description" name="shortDes" placeholder="Short Description" type="textarea" />
-                    <FormRichTextEditor v-model="item.description" :errors="v$.description.$errors" label="Description" name="description" class="col-span-12" />
+                    <!--                    <FormRichTextEditor v-model="item.description" :errors="v$.description.$errors" label="Description" name="description" class="col-span-12" />-->
                 </div>
             </template>
             <template #footer>

@@ -325,6 +325,7 @@ async function restoreItems() {
                     </th>
                     <th class="text-left">Name</th>
                     <th class="text-center">Position</th>
+                    <th>Active</th>
                     <th v-if="serverParams.deleted">Deleted At</th>
                     <th class="text-right">Action</th>
                 </tr>
@@ -346,6 +347,9 @@ async function restoreItems() {
                         </td>
                         <td class="text-center">
                             {{ row.position }}
+                        </td>
+                        <td>
+                            <FormSwitch :id="'row-active-' + row.id" v-model="row.active" :disabled="serverParams.deleted" @change="useToggleSwitch(row.id, 'active', 'service')" />
                         </td>
                         <td v-if="serverParams.deleted" class="text-sm">{{ row.deletedAt }}</td>
                         <td class="text-right">

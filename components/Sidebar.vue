@@ -47,7 +47,7 @@ const menuItems = ref([
     },
     'Admin & Settings',
     {
-        name: 'Users',
+        name: 'Admins',
         path: '/dashboard/admins-area/admins',
         icon: 'solar:shield-user-linear',
         permission: ['list-admin'],
