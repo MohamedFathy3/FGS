@@ -188,8 +188,8 @@ const toggleCustomsClearance = (index: number) => {
                                 <ul class="grid lg:grid-cols-3 gap-5">
                                     <template v-for="office in (data as IndexApi).offices as Office[]" :key="office.id">
                                         <li class="flex flex-col h-full border border-slate-200 bg-white">
-                                            <div class="relative h-44 bg-slate-700">
-                                                <NuxtImg :src="office.imageUrl" :alt="office.title" :title="office.title" />
+                                            <div class="relative h-44 bg-slate-700 w-full overflow-hidden">
+                                                <NuxtImg class="h-44 w-full object-cover object-center" :src="office.imageUrl" :alt="office.title" :title="office.title" />
                                                 <div class="size-6 bg-white right-[50%] -bottom-3 absolute rotate-45" />
                                             </div>
                                             <div class="p-5 grow">
