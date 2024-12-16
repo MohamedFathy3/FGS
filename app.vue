@@ -1,13 +1,19 @@
 <script setup></script>
 
 <template>
-    <NuxtLoadingIndicator :duration="5000" :height="4" :throttle="0" class="z-[9999]" color="rgb(255 255 80)" />
-    <NuxtLayout>
-        <ToastList />
-        <div>
-            <NuxtPage />
-        </div>
-    </NuxtLayout>
+  <NuxtLoadingIndicator
+    :duration="5000"
+    :height="4"
+    :throttle="0"
+    class="z-[9999]"
+    color="rgb(255 255 80)"
+  />
+  <NuxtLayout>
+    <ToastList />
+    <div>
+      <NuxtPage />
+    </div>
+  </NuxtLayout>
 </template>
 
 <style lang="scss">

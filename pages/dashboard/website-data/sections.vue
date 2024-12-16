@@ -1,19 +1,35 @@
 <script setup>
-import useVuelidate from '@vuelidate/core';
+import useVuelidate from '@vuelidate/core'
 
 definePageMeta({
-    middleware: 'auth',
-});
-const selectedRows = ref([]);
+  middleware: 'auth',
+})
+const selectedRows = ref([])
 const sortByList = ref([
-    { name: 'Sort By ID', value: 'id' },
-    { name: 'Sort By Name', value: 'title' },
-    { name: 'Sort By Position', value: 'position' },
-]);
+  { name: 'Sort By ID', value: 'id' },
+  { name: 'Sort By Name', value: 'title' },
+  { name: 'Sort By Position', value: 'position' },
+])
 const filter = ref({
-    title: null,
-});
+  title: null,
+})
 const serverParams = ref({
+  filters: {},
+  orderBy: 'position',
+  orderByDirection: 'asc',
+  perPage: 25,
+  page: 1,
+  paginate: true,
+  deleted: false,
+})
+const formLoading = ref(false)
+const isOpen = ref(false)
+const editMode = ref(false)
+const resetServerParams = async () => {
+  filter.value = {
+    title: null,
+  }
+  serverParams.value = {
     filters: {},
     orderBy: 'position',
     orderByDirection: 'asc',
@@ -21,92 +37,113 @@ const serverParams = ref({
     page: 1,
     paginate: true,
     deleted: false,
-});
-const formLoading = ref(false);
-const isOpen = ref(false);
-const editMode = ref(false);
-const resetServerParams = async () => {
-    filter.value = {
-        title: null,
-    };
-    serverParams.value = {
-        filters: {},
-        orderBy: 'position',
-        orderByDirection: 'asc',
-        perPage: 25,
-        page: 1,
-        paginate: true,
-        deleted: false,
-    };
-    selectedRows.value = [];
-    await refresh();
-};
+  }
+  selectedRows.value = []
+  await refresh()
+}
 const {
-    data: rows,
-    status,
-    refresh,
+  data: rows,
+  status,
+  refresh,
 } = await useApiFetch('/api/page-section/index', {
-    method: 'POST',
-    body: serverParams,
-    lazy: true,
-});
+  method: 'POST',
+  body: serverParams,
+  lazy: true,
+})
 watch(
-    filter,
-    (newVal) => {
-        for (const key in newVal) {
-            const value = newVal[key];
-            if (value) {
-                serverParams.value.filters[key] = value;
-            } else {
-                delete serverParams.value.filters[key];
-            }
-        }
-    },
-    { deep: true },
-);
+  filter,
+  (newVal) => {
+    for (const key in newVal) {
+      const value = newVal[key]
+      if (value) {
+        serverParams.value.filters[key] = value
+      }
+      else {
+        delete serverParams.value.filters[key]
+      }
+    }
+  },
+  { deep: true },
+)
 const toggleDeleted = async () => {
-    serverParams.value.deleted = !serverParams.value.deleted;
-    selectedRows.value = [];
-    await refresh();
-};
+  serverParams.value.deleted = !serverParams.value.deleted
+  selectedRows.value = []
+  await refresh()
+}
 const isSelected = (id) => {
-    return selectedRows.value.some((r) => r === id);
-};
+  return selectedRows.value.some(r => r === id)
+}
 const allSelected = computed(() => {
-    return rows?.value?.data?.every((row) => selectedRows.value.includes(row.id));
-});
+  return rows?.value?.data?.every(row => selectedRows.value.includes(row.id))
+})
 const selectAllRows = () => {
-    const allSelected = rows.value.data.every((row) => isSelected(row.id));
-    if (allSelected) {
-        selectedRows.value = [];
-    } else {
-        rows.value.data.forEach((row) => {
-            const id = row.id;
-            if (!isSelected(id)) {
-                selectedRows.value.push(id);
-            }
-        });
-    }
-};
+  const allSelected = rows.value.data.every(row => isSelected(row.id))
+  if (allSelected) {
+    selectedRows.value = []
+  }
+  else {
+    rows.value.data.forEach((row) => {
+      const id = row.id
+      if (!isSelected(id)) {
+        selectedRows.value.push(id)
+      }
+    })
+  }
+}
 const changePage = async (value) => {
-    const pageNumber = parseInt(value);
-    if (!isNaN(pageNumber)) {
-        serverParams.value.page = pageNumber;
-    } else {
-        console.error('Invalid page number:', value);
-    }
-    selectedRows.value = [];
-    await refresh();
-};
+  const pageNumber = parseInt(value)
+  if (!isNaN(pageNumber)) {
+    serverParams.value.page = pageNumber
+  }
+  else {
+    console.error('Invalid page number:', value)
+  }
+  selectedRows.value = []
+  await refresh()
+}
 const toggleRowSelection = (id) => {
-    const index = selectedRows.value.indexOf(id);
-    if (index === -1) {
-        selectedRows.value.push(id);
-    } else {
-        selectedRows.value.splice(index, 1);
-    }
-};
+  const index = selectedRows.value.indexOf(id)
+  if (index === -1) {
+    selectedRows.value.push(id)
+  }
+  else {
+    selectedRows.value.splice(index, 1)
+  }
+}
 const item = ref({
+  bgStyle: null,
+  position: null,
+  title: null,
+  subTitle: null,
+  description: null,
+  active: true,
+  image: null,
+  parentId: null,
+})
+const rules = ref({
+  bgStyle: {},
+  position: {},
+  title: {},
+  subTitle: {},
+  description: {},
+  active: {},
+  image: {},
+  parentId: {},
+})
+const v$ = useVuelidate(rules, item)
+const fetchItem = async (id) => {
+  const { data, error } = await useApiFetch(`/api/page-section/${id}`, {
+    lazy: true,
+  })
+  if (data.value) {
+    item.value = data.value.data
+  }
+  if (error.value) {
+    useToast({ title: 'Error', message: error.value.message, type: 'error', duration: 5000 })
+  }
+}
+const resetItemValues = async () => {
+  item.value = {
     bgStyle: null,
     position: null,
     title: null,
@@ -115,317 +152,479 @@ const item = ref({
     active: true,
     image: null,
     parentId: null,
-});
-const rules = ref({
-    bgStyle: {},
-    position: {},
-    title: {},
-    subTitle: {},
-    description: {},
-    active: {},
-    image: {},
-    parentId: {},
-});
-const v$ = useVuelidate(rules, item);
-const fetchItem = async (id) => {
-    const { data, error } = await useApiFetch(`/api/page-section/${id}`, {
-        lazy: true,
-    });
-    if (data.value) {
-        item.value = data.value.data;
-    }
-    if (error.value) {
-        useToast({ title: 'Error', message: error.value.message, type: 'error', duration: 5000 });
-    }
-};
-const resetItemValues = async () => {
-    item.value = {
-        bgStyle: null,
-        position: null,
-        title: null,
-        subTitle: null,
-        description: null,
-        active: true,
-        image: null,
-        parentId: null,
-    };
-};
+  }
+}
 async function closeModal() {
-    isOpen.value = false;
-    editMode.value = false;
-    v$.value.$reset();
-    await resetItemValues();
+  isOpen.value = false
+  editMode.value = false
+  v$.value.$reset()
+  await resetItemValues()
 }
 async function openModal(id = null) {
-    formLoading.value = true;
-    if (id !== null) {
-        editMode.value = true;
-        await fetchItem(id);
-    } else {
-        editMode.value = false;
-    }
-    formLoading.value = false;
-    isOpen.value = true;
+  formLoading.value = true
+  if (id !== null) {
+    editMode.value = true
+    await fetchItem(id)
+  }
+  else {
+    editMode.value = false
+  }
+  formLoading.value = false
+  isOpen.value = true
 }
 
 async function updateItem() {
-    const { data, error } = await useApiFetch(`/api/page-section/${item.value?.id}`, {
-        method: 'PATCH',
-        body: item,
-        lazy: true,
-    });
-    if (data.value) {
-        useToast({ title: 'Success', message: data.value.message, type: 'success', duration: 5000 });
-        await closeModal();
-        await refresh();
-    }
-    if (error.value) {
-        useToast({ title: 'Error', message: error.value.data.message ?? error.value.message, type: 'error', duration: 5000 });
-    }
+  const { data, error } = await useApiFetch(`/api/page-section/${item.value?.id}`, {
+    method: 'PATCH',
+    body: item,
+    lazy: true,
+  })
+  if (data.value) {
+    useToast({ title: 'Success', message: data.value.message, type: 'success', duration: 5000 })
+    await closeModal()
+    await refresh()
+  }
+  if (error.value) {
+    useToast({ title: 'Error', message: error.value.data.message ?? error.value.message, type: 'error', duration: 5000 })
+  }
 }
 
 async function addItem() {
-    const { data, error } = await useApiFetch(`/api/page-section`, {
-        method: 'POST',
-        body: item,
-        lazy: true,
-    });
-    if (data.value) {
-        useToast({ title: 'Success', message: data.value.message, type: 'success', duration: 5000 });
-        await closeModal();
-        await refresh();
-    }
-    if (error.value) {
-        useToast({ title: 'Error', message: error.value.data.message ?? error.value.message, type: 'error', duration: 5000 });
-    }
+  const { data, error } = await useApiFetch(`/api/page-section`, {
+    method: 'POST',
+    body: item,
+    lazy: true,
+  })
+  if (data.value) {
+    useToast({ title: 'Success', message: data.value.message, type: 'success', duration: 5000 })
+    await closeModal()
+    await refresh()
+  }
+  if (error.value) {
+    useToast({ title: 'Error', message: error.value.data.message ?? error.value.message, type: 'error', duration: 5000 })
+  }
 }
 
 async function handleModalSubmit() {
-    formLoading.value = true;
-    const result = await v$.value.$validate();
-    if (!result) {
-        formLoading.value = false;
-        useToast({ title: 'Error', message: 'Please fill all required inputs', type: 'error', duration: 5000 });
-        return false;
-    }
-    if (editMode.value === true) {
-        await updateItem();
-    } else {
-        await addItem();
-    }
+  formLoading.value = true
+  const result = await v$.value.$validate()
+  if (!result) {
+    formLoading.value = false
+    useToast({ title: 'Error', message: 'Please fill all required inputs', type: 'error', duration: 5000 })
+    return false
+  }
+  if (editMode.value === true) {
+    await updateItem()
+  }
+  else {
+    await addItem()
+  }
 }
 
 async function deleteItems() {
-    const confirmed = confirm('Are you sure you want to delete this item?');
-    if (confirmed) {
-        const { data, error } = await useApiFetch(`/api/page-section/delete`, {
-            body: { items: selectedRows.value },
-            method: 'DELETE',
-            lazy: true,
-        });
-        if (data.value) {
-            useToast({ title: 'Success', message: data.value.message, type: 'success', duration: 5000 });
-            await refresh();
-        }
-        if (error.value) {
-            useToast({ title: 'Error', message: error.value.message, type: 'error', duration: 5000 });
-        }
+  const confirmed = confirm('Are you sure you want to delete this item?')
+  if (confirmed) {
+    const { data, error } = await useApiFetch(`/api/page-section/delete`, {
+      body: { items: selectedRows.value },
+      method: 'DELETE',
+      lazy: true,
+    })
+    if (data.value) {
+      useToast({ title: 'Success', message: data.value.message, type: 'success', duration: 5000 })
+      await refresh()
     }
+    if (error.value) {
+      useToast({ title: 'Error', message: error.value.message, type: 'error', duration: 5000 })
+    }
+  }
 }
 async function forceDeleteItems() {
-    const confirmed = confirm('Are you sure you want to delete this item?');
-    if (confirmed) {
-        const { data, error } = await useApiFetch(`/api/page-section/force-delete`, {
-            body: { items: selectedRows.value },
-            method: 'DELETE',
-            lazy: true,
-        });
-        if (data.value) {
-            useToast({ title: 'Success', message: data.value.message, type: 'success', duration: 5000 });
-            await refresh();
-        }
-        if (error.value) {
-            useToast({ title: 'Error', message: error.value.message, type: 'error', duration: 5000 });
-        }
+  const confirmed = confirm('Are you sure you want to delete this item?')
+  if (confirmed) {
+    const { data, error } = await useApiFetch(`/api/page-section/force-delete`, {
+      body: { items: selectedRows.value },
+      method: 'DELETE',
+      lazy: true,
+    })
+    if (data.value) {
+      useToast({ title: 'Success', message: data.value.message, type: 'success', duration: 5000 })
+      await refresh()
     }
+    if (error.value) {
+      useToast({ title: 'Error', message: error.value.message, type: 'error', duration: 5000 })
+    }
+  }
 }
 async function restoreItems() {
-    const confirmed = confirm('Are you sure you want to delete this item?');
-    if (confirmed) {
-        const { data, error } = await useApiFetch(`/api/page-section/restore`, {
-            body: { items: selectedRows.value },
-            method: 'POST',
-            lazy: true,
-        });
-        if (data.value) {
-            useToast({ title: 'Success', message: data.value.message, type: 'success', duration: 5000 });
-            await refresh();
-        }
-        if (error.value) {
-            useToast({ title: 'Error', message: error.value.message, type: 'error', duration: 5000 });
-        }
+  const confirmed = confirm('Are you sure you want to delete this item?')
+  if (confirmed) {
+    const { data, error } = await useApiFetch(`/api/page-section/restore`, {
+      body: { items: selectedRows.value },
+      method: 'POST',
+      lazy: true,
+    })
+    if (data.value) {
+      useToast({ title: 'Success', message: data.value.message, type: 'success', duration: 5000 })
+      await refresh()
     }
+    if (error.value) {
+      useToast({ title: 'Error', message: error.value.message, type: 'error', duration: 5000 })
+    }
+  }
 }
 </script>
-<template>
-    <div class="flex flex-col gap-8">
-        <!-- Page Title & Action Buttons -->
-        <div class="md:flex md:items-center md:justify-between md:gap-5">
-            <div class="flex items-center gap-2">
-                <Icon name="solar:server-outline" class="size-5 opacity-75" />
-                <div>{{ serverParams.deleted ? 'Deleted Sections' : 'Sections' }}</div>
-            </div>
-            <div class="md:flex md:items-center md:gap-5 md:space-y-0 space-y-5">
-                <template v-if="selectedRows.length > 0">
-                    <button v-if="serverParams.deleted" class="btn btn-danger btn-rounded px-6 btn-sm gap-3 md:w-fit w-full md:mt-0 mt-5" @click="forceDeleteItems">
-                        <Icon name="solar:trash-bin-minimalistic-line-duotone" class="size-5 opacity-75" />
-                        Delete Permanently
-                    </button>
-                    <button v-else class="btn btn-danger btn-rounded px-6 btn-sm gap-3 md:w-fit w-full md:mt-0 mt-5" @click="deleteItems">
-                        <Icon name="solar:trash-bin-minimalistic-line-duotone" class="size-5 opacity-75" />
-                        Delete Items
-                    </button>
-                    <button v-if="serverParams.deleted" class="btn btn-success btn-rounded px-6 btn-sm gap-3 md:w-fit w-full md:mt-0 mt-5" @click="restoreItems">
-                        <Icon name="solar:restart-circle-outline" class="size-5 opacity-75" />
-                        Restore Items
-                    </button>
-                </template>
-                <button :disabled="serverParams.deleted" class="btn btn-primary btn-rounded px-6 btn-sm gap-3 md:w-fit w-full md:mt-0 mt-5" @click="openModal()">
-                    <Icon name="solar:add-square-linear" class="size-5 opacity-75" />
-                    Add New
-                </button>
-                <button class="btn btn-primary btn-rounded px-6 btn-sm gap-3 md:w-fit w-full md:mt-0 mt-5" @click="toggleDeleted">
-                    <Icon :name="serverParams.deleted ? 'solar:hamburger-menu-line-duotone' : 'solar:trash-bin-minimalistic-line-duotone'" class="size-5 opacity-75" />
-                    {{ serverParams.deleted ? 'Items List' : 'Deleted Items' }}
-                </button>
-            </div>
-        </div>
-        <!-- Filter & Search -->
-        <div class="grid lg:grid-cols-12 gap-5 items-center p-5 bg-white border rounded-2xl">
-            <FormInputField v-model="filter.title" rounded class="xl:col-span-4 lg:col-span-4" placeholder="Title" />
-            <FormSelectField v-model="serverParams.orderBy" :clearable="false" class="xl:col-span-4 lg:col-span-4" labelvalue="name" keyvalue="value" placeholder="Sort Direction" :select-data="sortByList" />
-            <FormSelectField
-                v-model="serverParams.orderByDirection"
-                class="xl:col-span-4 lg:col-span-4"
-                :clearable="false"
-                labelvalue="name"
-                keyvalue="value"
-                placeholder="Sort Direction"
-                :select-data="[
-                    { name: 'Z : A', value: 'desc' },
-                    { name: 'A : Z', value: 'asc' },
-                ]"
-            />
-            <button class="xl:col-span-6 lg:col-span-6 btn btn-rounded btn-sm btn-primary gap-3 w-full" @click="refresh">
-                <Icon name="solar:rounded-magnifer-line-duotone" class="size-5 shrink-0" />
-                Filter
-            </button>
-            <button class="xl:col-span-6 lg:col-span-6 btn btn-rounded btn-sm btn-secondary gap-3 w-full" @click="resetServerParams">
-                <Icon name="solar:restart-circle-outline" class="size-5 shrink-0" />
-                Reset
-            </button>
-        </div>
-        <!-- Table -->
-        <table class="table table-report font-normal">
-            <thead>
-                <tr class="uppercase text-sm">
-                    <th>
-                        <input v-model="allSelected" type="checkbox" class="form-check-input" @change="selectAllRows" />
-                    </th>
-                    <th>Name</th>
-                    <th>Active</th>
-                    <th v-if="serverParams.deleted">Deleted At</th>
-                    <th class="text-right">Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                <template v-if="status !== 'pending' && rows">
-                    <tr v-for="row in rows.data" :key="row.id">
-                        <td>
-                            <input :checked="isSelected(row.id)" type="checkbox" class="form-check-input" @change="toggleRowSelection(row.id)" />
-                        </td>
-                        <td>
-                            <div class="flex items-center gap-3">
-                                <NuxtImg v-if="row.image" :src="row.imageUrl" class="h-10 !rounded-md w-20 object-cover shrink-0" />
-                                <div>
-                                    <div v-if="row.title" class="font-normal">{{ useStripHtml(row.title) }}</div>
-                                    <div class="text-sm text-slate-400 font-light mt-0.5 italic">{{ row.slug }}</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td>
-                            <FormSwitch :id="'row-active-' + row.id" v-model="row.active" :disabled="serverParams.deleted" @change="useToggleSwitch(row.id, 'active', 'page-section')" />
-                        </td>
-                        <td v-if="serverParams.deleted" class="text-sm">{{ row.deletedAt }}</td>
-                        <td class="text-right">
-                            <div>
-                                <button :disabled="serverParams.deleted" class="btn btn-secondary btn-rounded btn-sm gap-3" @click="openModal(row.id)">
-                                    <Icon name="solar:pen-new-round-outline" class="size-4" />
-                                    Edit
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                </template>
-                <template v-else>
-                    <tr v-for="i in serverParams.perPage" :key="i">
-                        <td :colspan="serverParams.deleted ? 5 : 4">
-                            <div class="h-12 !opacity-50 animate-pulse" />
-                        </td>
-                    </tr>
-                </template>
-            </tbody>
-        </table>
-        <!-- Pagination -->
-        <TablePagination :pending="status === 'pending'" :rows="rows" :page="serverParams.page" @change-page="changePage" />
 
-        <TheModal :open-modal="isOpen" size="5xl" @close-modal="closeModal()">
-            <template #header>
-                <div class="flex justify-between items-center">
-                    <div class="font-medium" v-html="editMode ? 'Update Item' : 'Add New Item'" />
-                    <Icon class="w-8 h-8 opacity-50 cursor-pointer hover:opacity-100 ease-in-out duration-300" name="solar:close-square-outline" @click="closeModal" />
-                </div>
-            </template>
-            <template #content>
-                <div class="grid lg:grid-cols-12 gap-5 items-start">
-                    <div class="space-y-5 lg:col-span-4">
-                        <FormUploader v-model="item.image" :allowed-types="['image', 'svg']" label="Image" name="image" />
-                        <FormUploader v-model="item.background" :allowed-types="['image', 'svg']" label="Background" name="background" />
-                    </div>
-                    <div class="lg:col-span-8 grid lg:grid-cols-12 gap-5">
-                        <FormInputField v-model="item.title" :errors="v$.title.$errors" class="col-span-8" label="Title" name="title" placeholder="Title" />
-                        <FormSwitch v-model="item.active" label="Active" class="lg:col-span-4" name="active-input" />
-                        <FormSelectField
-                            v-if="item.type === 'grid-box'"
-                            v-model="item.parentId"
-                            :errors="v$.$errors"
-                            labelvalue="title"
-                            keyvalue="id"
-                            :select-data="rows"
-                            class="col-span-12 sm:col-span-6"
-                            label="Parent Section"
-                            name="section-parent"
-                            placeholder="Select Parent Section"
-                        />
-                        <FormInputField v-model="item.subTitle" :errors="v$.subTitle.$errors" class="col-span-12 sm:col-span-12" label="Sub Title" name="sub-title" placeholder="Sub Title" />
-                        <FormInputField v-model="item.position" :errors="v$.position.$errors" class="col-span-12 sm:col-span-6" label="Position" name="position" type="number" placeholder="Position" />
-                        <FormInputField v-model="item.bgStyle" :errors="v$.bgStyle.$errors" class="col-span-12 sm:col-span-6" label="BG Style" name="bg-style" placeholder="BG Style" />
-                        <FormRichTextEditor v-model="item.description" :errors="v$.description.$errors" label="Description" name="description" class="col-span-12" />
-                    </div>
-                </div>
-            </template>
-            <template #footer>
-                <div class="w-full flex items-center justify-end gap-5">
-                    <button :disabled="formLoading" class="btn-rounded btn-sm btn btn-danger px-4" type="button" @click="closeModal">
-                        <Icon :name="formLoading ? 'svg-spinners:3-dots-fade' : 'solar:close-circle-linear'" class="w-5 h-5 mr-2" />
-                        <span>Close</span>
-                    </button>
-                    <button :disabled="formLoading" class="btn-rounded btn-sm btn btn-primary px-4" type="button" @click="handleModalSubmit()">
-                        <Icon :name="formLoading ? 'svg-spinners:3-dots-fade' : 'solar:check-circle-broken'" class="w-5 h-5 mr-2" />
-                        <span v-html="editMode ? 'Update' : 'Save'" />
-                    </button>
-                </div>
-            </template>
-        </TheModal>
+<template>
+  <div class="flex flex-col gap-8">
+    <!-- Page Title & Action Buttons -->
+    <div class="md:flex md:items-center md:justify-between md:gap-5">
+      <div class="flex items-center gap-2">
+        <Icon
+          name="solar:server-outline"
+          class="size-5 opacity-75"
+        />
+        <div>{{ serverParams.deleted ? 'Deleted Sections' : 'Sections' }}</div>
+      </div>
+      <div class="md:flex md:items-center md:gap-5 md:space-y-0 space-y-5">
+        <template v-if="selectedRows.length > 0">
+          <button
+            v-if="serverParams.deleted"
+            class="btn btn-danger btn-rounded px-6 btn-sm gap-3 md:w-fit w-full md:mt-0 mt-5"
+            @click="forceDeleteItems"
+          >
+            <Icon
+              name="solar:trash-bin-minimalistic-line-duotone"
+              class="size-5 opacity-75"
+            />
+            Delete Permanently
+          </button>
+          <button
+            v-else
+            class="btn btn-danger btn-rounded px-6 btn-sm gap-3 md:w-fit w-full md:mt-0 mt-5"
+            @click="deleteItems"
+          >
+            <Icon
+              name="solar:trash-bin-minimalistic-line-duotone"
+              class="size-5 opacity-75"
+            />
+            Delete Items
+          </button>
+          <button
+            v-if="serverParams.deleted"
+            class="btn btn-success btn-rounded px-6 btn-sm gap-3 md:w-fit w-full md:mt-0 mt-5"
+            @click="restoreItems"
+          >
+            <Icon
+              name="solar:restart-circle-outline"
+              class="size-5 opacity-75"
+            />
+            Restore Items
+          </button>
+        </template>
+        <button
+          :disabled="serverParams.deleted"
+          class="btn btn-primary btn-rounded px-6 btn-sm gap-3 md:w-fit w-full md:mt-0 mt-5"
+          @click="openModal()"
+        >
+          <Icon
+            name="solar:add-square-linear"
+            class="size-5 opacity-75"
+          />
+          Add New
+        </button>
+        <button
+          class="btn btn-primary btn-rounded px-6 btn-sm gap-3 md:w-fit w-full md:mt-0 mt-5"
+          @click="toggleDeleted"
+        >
+          <Icon
+            :name="serverParams.deleted ? 'solar:hamburger-menu-line-duotone' : 'solar:trash-bin-minimalistic-line-duotone'"
+            class="size-5 opacity-75"
+          />
+          {{ serverParams.deleted ? 'Items List' : 'Deleted Items' }}
+        </button>
+      </div>
     </div>
+    <!-- Filter & Search -->
+    <div class="grid lg:grid-cols-12 gap-5 items-center p-5 bg-white border rounded-2xl">
+      <FormInputField
+        v-model="filter.title"
+        rounded
+        class="xl:col-span-4 lg:col-span-4"
+        placeholder="Title"
+      />
+      <FormSelectField
+        v-model="serverParams.orderBy"
+        :clearable="false"
+        class="xl:col-span-4 lg:col-span-4"
+        labelvalue="name"
+        keyvalue="value"
+        placeholder="Sort Direction"
+        :select-data="sortByList"
+      />
+      <FormSelectField
+        v-model="serverParams.orderByDirection"
+        class="xl:col-span-4 lg:col-span-4"
+        :clearable="false"
+        labelvalue="name"
+        keyvalue="value"
+        placeholder="Sort Direction"
+        :select-data="[
+          { name: 'Z : A', value: 'desc' },
+          { name: 'A : Z', value: 'asc' },
+        ]"
+      />
+      <button
+        class="xl:col-span-6 lg:col-span-6 btn btn-rounded btn-sm btn-primary gap-3 w-full"
+        @click="refresh"
+      >
+        <Icon
+          name="solar:rounded-magnifer-line-duotone"
+          class="size-5 shrink-0"
+        />
+        Filter
+      </button>
+      <button
+        class="xl:col-span-6 lg:col-span-6 btn btn-rounded btn-sm btn-secondary gap-3 w-full"
+        @click="resetServerParams"
+      >
+        <Icon
+          name="solar:restart-circle-outline"
+          class="size-5 shrink-0"
+        />
+        Reset
+      </button>
+    </div>
+    <!-- Table -->
+    <table class="table table-report font-normal">
+      <thead>
+        <tr class="uppercase text-sm">
+          <th>
+            <input
+              v-model="allSelected"
+              type="checkbox"
+              class="form-check-input"
+              @change="selectAllRows"
+            >
+          </th>
+          <th>Name</th>
+          <th>Active</th>
+          <th v-if="serverParams.deleted">
+            Deleted At
+          </th>
+          <th class="text-right">
+            Action
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <template v-if="status !== 'pending' && rows">
+          <tr
+            v-for="row in rows.data"
+            :key="row.id"
+          >
+            <td>
+              <input
+                :checked="isSelected(row.id)"
+                type="checkbox"
+                class="form-check-input"
+                @change="toggleRowSelection(row.id)"
+              >
+            </td>
+            <td>
+              <div class="flex items-center gap-3">
+                <NuxtImg
+                  v-if="row.image"
+                  :src="row.imageUrl"
+                  class="h-10 !rounded-md w-20 object-cover shrink-0"
+                />
+                <div>
+                  <div
+                    v-if="row.title"
+                    class="font-normal"
+                  >
+                    {{ useStripHtml(row.title) }}
+                  </div>
+                  <div class="text-sm text-slate-400 font-light mt-0.5 italic">
+                    {{ row.slug }}
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <FormSwitch
+                :id="'row-active-' + row.id"
+                v-model="row.active"
+                :disabled="serverParams.deleted"
+                @change="useToggleSwitch(row.id, 'active', 'page-section')"
+              />
+            </td>
+            <td
+              v-if="serverParams.deleted"
+              class="text-sm"
+            >
+              {{ row.deletedAt }}
+            </td>
+            <td class="text-right">
+              <div>
+                <button
+                  :disabled="serverParams.deleted"
+                  class="btn btn-secondary btn-rounded btn-sm gap-3"
+                  @click="openModal(row.id)"
+                >
+                  <Icon
+                    name="solar:pen-new-round-outline"
+                    class="size-4"
+                  />
+                  Edit
+                </button>
+              </div>
+            </td>
+          </tr>
+        </template>
+        <template v-else>
+          <tr
+            v-for="i in serverParams.perPage"
+            :key="i"
+          >
+            <td :colspan="serverParams.deleted ? 5 : 4">
+              <div class="h-12 !opacity-50 animate-pulse" />
+            </td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+    <!-- Pagination -->
+    <TablePagination
+      :pending="status === 'pending'"
+      :rows="rows"
+      :page="serverParams.page"
+      @change-page="changePage"
+    />
+
+    <TheModal
+      :open-modal="isOpen"
+      size="5xl"
+      @close-modal="closeModal()"
+    >
+      <template #header>
+        <div class="flex justify-between items-center">
+          <div
+            class="font-medium"
+            v-html="editMode ? 'Update Item' : 'Add New Item'"
+          />
+          <Icon
+            class="w-8 h-8 opacity-50 cursor-pointer hover:opacity-100 ease-in-out duration-300"
+            name="solar:close-square-outline"
+            @click="closeModal"
+          />
+        </div>
+      </template>
+      <template #content>
+        <div class="grid lg:grid-cols-12 gap-5 items-start">
+          <div class="space-y-5 lg:col-span-4">
+            <FormUploader
+              v-model="item.image"
+              :allowed-types="['image', 'svg']"
+              label="Image"
+              name="image"
+            />
+            <FormUploader
+              v-model="item.background"
+              :allowed-types="['image', 'svg']"
+              label="Background"
+              name="background"
+            />
+          </div>
+          <div class="lg:col-span-8 grid lg:grid-cols-12 gap-5">
+            <FormInputField
+              v-model="item.title"
+              :errors="v$.title.$errors"
+              class="col-span-8"
+              label="Title"
+              name="title"
+              placeholder="Title"
+            />
+            <FormSwitch
+              v-model="item.active"
+              label="Active"
+              class="lg:col-span-4"
+              name="active-input"
+            />
+            <FormSelectField
+              v-if="item.type === 'grid-box'"
+              v-model="item.parentId"
+              :errors="v$.$errors"
+              labelvalue="title"
+              keyvalue="id"
+              :select-data="rows"
+              class="col-span-12 sm:col-span-6"
+              label="Parent Section"
+              name="section-parent"
+              placeholder="Select Parent Section"
+            />
+            <FormInputField
+              v-model="item.subTitle"
+              :errors="v$.subTitle.$errors"
+              class="col-span-12 sm:col-span-12"
+              label="Sub Title"
+              name="sub-title"
+              placeholder="Sub Title"
+            />
+            <FormInputField
+              v-model="item.position"
+              :errors="v$.position.$errors"
+              class="col-span-12 sm:col-span-6"
+              label="Position"
+              name="position"
+              type="number"
+              placeholder="Position"
+            />
+            <FormInputField
+              v-model="item.bgStyle"
+              :errors="v$.bgStyle.$errors"
+              class="col-span-12 sm:col-span-6"
+              label="BG Style"
+              name="bg-style"
+              placeholder="BG Style"
+            />
+            <FormRichTextEditor
+              v-model="item.description"
+              :errors="v$.description.$errors"
+              label="Description"
+              name="description"
+              class="col-span-12"
+            />
+          </div>
+        </div>
+      </template>
+      <template #footer>
+        <div class="w-full flex items-center justify-end gap-5">
+          <button
+            :disabled="formLoading"
+            class="btn-rounded btn-sm btn btn-danger px-4"
+            type="button"
+            @click="closeModal"
+          >
+            <Icon
+              :name="formLoading ? 'svg-spinners:3-dots-fade' : 'solar:close-circle-linear'"
+              class="w-5 h-5 mr-2"
+            />
+            <span>Close</span>
+          </button>
+          <button
+            :disabled="formLoading"
+            class="btn-rounded btn-sm btn btn-primary px-4"
+            type="button"
+            @click="handleModalSubmit()"
+          >
+            <Icon
+              :name="formLoading ? 'svg-spinners:3-dots-fade' : 'solar:check-circle-broken'"
+              class="w-5 h-5 mr-2"
+            />
+            <span v-html="editMode ? 'Update' : 'Save'" />
+          </button>
+        </div>
+      </template>
+    </TheModal>
+  </div>
 </template>

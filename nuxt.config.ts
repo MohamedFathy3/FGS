@@ -1,7 +1,7 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2024-04-03',
-  ssr:true,
+  ssr: true,
   devtools: { enabled: true },
   tiptap: {
     prefix: 'Tiptap',
@@ -35,8 +35,8 @@ export default defineNuxtConfig({
   },
   eslint: {
     config: {
-      stylistic: true
-    }
+      stylistic: true,
+    },
   },
   nitro: {
     routeRules: {
@@ -50,7 +50,7 @@ export default defineNuxtConfig({
     '/dashboard/**': { ssr: false },
   },
   css: ['@/assets/css/main.scss'],
-  modules: ['nuxt-lodash', '@pinia/nuxt', '@nuxt/eslint', 'nuxt-icon', '@nuxt/image', 'nuxt-swiper', 'nuxt-headlessui', '@morev/vue-transitions/nuxt','nuxt-tiptap-editor'],
+  modules: ['nuxt-lodash', '@pinia/nuxt', '@nuxt/eslint', 'nuxt-icon', '@nuxt/image', 'nuxt-swiper', 'nuxt-headlessui', '@morev/vue-transitions/nuxt', 'nuxt-tiptap-editor'],
   image: {
     inject: true,
     quality: 65,
@@ -89,8 +89,8 @@ export default defineNuxtConfig({
       'postcss-import': {},
       'postcss-advanced-variables': {},
       'tailwindcss/nesting': {},
-      tailwindcss: {},
-      autoprefixer: {},
+      'tailwindcss': {},
+      'autoprefixer': {},
     },
-  }
+  },
 })

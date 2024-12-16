@@ -1,4 +1,4 @@
 export const useToast = (item: ToastItem) => {
-    const toastStore = useToastStore();
-    toastStore.addToast(item);
-};
+  const toastStore = useToastStore()
+  toastStore.addToast(item)
+}
