@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "nuxt build",
-    "dev": "nuxt dev --host freight-gate.test --port 6391",
+    "dev": "nuxt dev ",
     "start": "nuxt start",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
